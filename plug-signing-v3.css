@@ -1,0 +1,115 @@
+/*
+ * Plug signing page — proposed Anvil white-label stylesheet (DRAFT v2, matched to deal-v4.css on main 2026-12-02).
+ *
+ * Derived from the Slipstream v4 tokens (deal-v4.css): ink #111112, pill CTA,
+ * system font stack, hairline #ececee, live green #1fa010 / #1d7d12, need
+ * blue #0a5ec2, error #c4161c.
+ *
+ * Two layers, on purpose:
+ *   1. :root variables  — the documented, supported surface (--root-*,
+ *      --esign-*). These are the contract.
+ *   2. anvil-* classes   — documented as supported, but the exact class names
+ *      in the signing DOM must be confirmed on a real test packet before
+ *      this ships. Each is marked CONFIRM. Never target ant-* classes.
+ *
+ * Light only. Anvil's docs are silent on dark mode and the PDF pages render
+ * white, so a dark chrome buys little and risks unreadable states.
+ *
+ * No @font-face / url(): the docs are silent on what Anvil's page allows,
+ * and fonts add a CORS dependency. System stack matches Slipstream anyway.
+ */
+
+:root {
+  /* Surfaces and text */
+  --root-black: #111112;
+  --root-white: #ffffff;
+  /* Primary button text. Anvil colours it with var(--button-color,
+   * var(--root-white-color, #1D1F21)); neither is set by default, so the
+   * label fell back to near-black on our near-black pill (invisible
+   * "Continue"). Found and fixed 2026-12-02, verified live. */
+  --button-color: #ffffff;
+  --button-focus-color: #ffffff;
+  --button-hover-color: #ffffff;
+  --root-background: #ffffff;
+  --root-text-color: #111112;
+  --esign-background: #ffffff;
+
+  /* Brand / action. Slipstream's primary CTA is ink, not green: white text
+     on #29fb0c fails contrast, so green stays an accent (progress, done). */
+  --root-brand-color: #111112;
+
+  /* States */
+  --root-green: #1d7d12; /* completed (text-safe green, Slipstream live-ink) */
+  --root-error: #c4161c;
+  --root-link: #0a5ec2; /* Slipstream "need" blue */
+  --root-link-hover: #084a99;
+  --root-disabled: #c7c7cc;
+
+  /* Type */
+  --root-font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --root-font-weight: 400;
+
+  /* The packet name is internal ("Bill of Sale - <deal>"); hide the title. */
+  --esign-title-display: none;
+}
+
+/* ── Buttons: Slipstream pill CTA ─────────────────── CONFIRMED (bar) ──
+ * Live DOM check: the buttons themselves carry only ant-* classes; the
+ * supported hook is their container, .anvil-button-bar (confirmed), so we
+ * target buttons through it rather than through ant-*. */
+.anvil-button-bar button {
+  min-height: 54px;
+  border-radius: 999px;
+  font-size: 16.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Secondary button (e.g. "Download PDF"): Slipstream's outline pill
+ * (.v4s .btn.sec). Its container class is confirmed. */
+.anvil-button-bar-secondary-button-container button {
+  background: transparent;
+  color: #111112;
+  box-shadow: inset 0 0 0 1.5px #111112;
+  border: 0;
+}
+
+/* Page title and intro copy: Slipstream's signing-sheet heading
+ * (.v4s .f-body h2) and lead (.v4s .f-body > p). Title class confirmed;
+ * the intro copy renders through anvil-markdown (confirmed). */
+.anvil-root-page-title {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+.anvil-esign-page .anvil-markdown {
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: #6c6c70;
+}
+
+/* Signature and initials pads (confirmed classes): softer corners, hairline. */
+.anvil-esign-signature-draw canvas,
+.anvil-esign-signature-accept canvas {
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px #ececee;
+}
+
+/* ── Fields on the PDF page ───────────────────────────────── CONFIRM ──
+ * Shape only. Pending vs done colors come from the packet-level
+ * primaryColor / successColor / infoColor (see STYLE-GUIDE.md), so we do
+ * not override state colors here and risk making them indistinguishable. */
+.anvil-pdf-signature-accept-field {
+  border-radius: 6px;
+}
+
+/* ── Focus: Slipstream ring ──────────── CONFIRMED (anvil-esign-page) ── */
+.anvil-esign-page :focus-visible {
+  outline: 2px solid #1fa010;
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+/* ── Loading spinner follows brand color via --root-brand-color ─────── */
